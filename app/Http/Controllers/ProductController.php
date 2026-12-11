@@ -137,8 +137,36 @@ class ProductController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Product $product)
+    public function destroy(Request $request, Product $product)
     {
-        //
+        $sharedDummyImages = [
+            'prod-1.jpg',
+            'prod-2.jpg',
+            'prod-3.jpg',
+            'prod-4.jpg',
+            'prod-5.jpg',
+            'laptop-asus-rog.jpg',
+            'mouse-logitech-wireless.jpg',
+        ];
+
+        if ($product->image && !in_array($product->image, $sharedDummyImages, true)) {
+            $imagePath = public_path('assets/images/' . $product->image);
+            if (is_file($imagePath)) {
+                unlink($imagePath);
+            }
+        }
+
+        $product->delete();
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Data produk berhasil dihapus.',
+            ]);
+        }
+
+        return redirect()
+            ->route('products.index')
+            ->with('success', 'Data produk berhasil dihapus.');
     }
 }

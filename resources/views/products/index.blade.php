@@ -237,6 +237,47 @@
             table.print(false, true);
         });
 
+        const showAlert = (type, message) => {
+            const container = document.getElementById('alert-container');
+            if (!container) return;
+            container.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            `;
+        };
+
+        window.deleteProduct = async (id) => {
+            if (!confirm('Apakah Anda yakin ingin menghapus produk ini?')) {
+                return;
+            }
+
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+            try {
+                const response = await fetch(`{{ url('products') }}/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json',
+                    },
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    table.setData();
+                    showAlert('success', result.message || 'Data produk berhasil dihapus.');
+                } else {
+                    showAlert('danger', result.message || 'Gagal menghapus data produk.');
+                }
+            } catch (error) {
+                showAlert('danger', 'Terjadi kesalahan saat menghapus data produk.');
+            }
+        };
+
         @if ($errors->any())
             const createModalEl = document.getElementById('createProductModal');
             if (createModalEl && window.bootstrap) {
