@@ -70,7 +70,7 @@ class ProductController extends Controller
      */
     public function show(Product $product)
     {
-        //
+        return redirect()->route('products.edit', $product);
     }
 
     /**
@@ -78,7 +78,7 @@ class ProductController extends Controller
      */
     public function edit(Product $product)
     {
-        //
+        return view('products.edit', compact('product'));
     }
 
     /**
