@@ -86,7 +86,52 @@ class ProductController extends Controller
      */
     public function update(Request $request, Product $product)
     {
-        //
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'price' => 'required|integer|min:0',
+            'stock' => 'required|integer|min:0',
+            'description' => 'required|string',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+        ]);
+
+        if ($request->hasFile('image')) {
+            $imageFile = $request->file('image');
+            $imageName = time() . '_' . Str::slug(pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $imageFile->getClientOriginalExtension();
+            $destination = public_path('assets/images');
+
+            if (!is_dir($destination)) {
+                mkdir($destination, 0755, true);
+            }
+
+            $imageFile->move($destination, $imageName);
+
+            $sharedDummyImages = [
+                'prod-1.jpg',
+                'prod-2.jpg',
+                'prod-3.jpg',
+                'prod-4.jpg',
+                'prod-5.jpg',
+                'laptop-asus-rog.jpg',
+                'mouse-logitech-wireless.jpg',
+            ];
+
+            if ($product->image && !in_array($product->image, $sharedDummyImages, true)) {
+                $oldPath = public_path('assets/images/' . $product->image);
+                if (is_file($oldPath)) {
+                    unlink($oldPath);
+                }
+            }
+
+            $validated['image'] = $imageName;
+        } else {
+            unset($validated['image']);
+        }
+
+        $product->update($validated);
+
+        return redirect()
+            ->route('products.index')
+            ->with('success', 'Data produk berhasil diperbarui.');
     }
 
     /**
