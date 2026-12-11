@@ -35,13 +35,36 @@
 <!--begin::App Content-->
 <div class="app-content">
     <div class="container-fluid">
+        @if (session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                {{ session('error') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        <div id="alert-container"></div>
+
         <div class="row">
             <div class="col-12">
                 <!--begin::Card-->
                 <div class="card">
                     <div class="card-header">
                         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 w-100">
-                            <h3 class="card-title mb-0">Products List</h3>
+                            <button
+                                type="button"
+                                class="btn btn-primary"
+                                data-bs-toggle="modal"
+                                data-bs-target="#createProductModal">
+                                <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+                                PRODUCT
+                            </button>
 
                             <!-- Search Input -->
                             <div class="input-group" style="width: 260px; max-width: 100%;">
@@ -92,6 +115,10 @@
     </div>
 </div>
 <!--end::App Content-->
+@endsection
+
+@section('modal')
+    @include('products.modal')
 @endsection
 
 @push('script')
@@ -209,6 +236,13 @@
         document.getElementById('print-table').addEventListener('click', () => {
             table.print(false, true);
         });
+
+        @if ($errors->any())
+            const createModalEl = document.getElementById('createProductModal');
+            if (createModalEl && window.bootstrap) {
+                new bootstrap.Modal(createModalEl).show();
+            }
+        @endif
     });
 </script>
 @endpush
